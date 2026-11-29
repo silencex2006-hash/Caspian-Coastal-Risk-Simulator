@@ -524,7 +524,7 @@ if point_result and point_risk:
         f"**Screening category:** {risk_color} {point_risk['risk_level']}"
     )
 
-    metric_cols = st.columns(4)
+    metric_cols = st.columns(2)
     metrics = [
         ("Relative Hazard Index", f"{point_risk['risk_pct']:.1f}%"),
         ("Mean Breaker Height", f"{point_result['mean_hb_m']:.3f} m"),
@@ -537,7 +537,7 @@ if point_result and point_risk:
     ]
 
     for index, (label, value) in enumerate(metrics):
-        with metric_cols[index % 4]:
+        with metric_cols[index % 2]:
             st.metric(label, value)
 
     st.markdown("#### ERA5 GRID REPRESENTATIVENESS")
