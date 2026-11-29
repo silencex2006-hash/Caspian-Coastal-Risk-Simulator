@@ -1,0 +1,5 @@
+Station,Status,Mean_Wind_ms,Max_Wind_ms,Hb_est_m,Alpha_deg,Longshore_Vel_ms,Mean_Abs_Longshore_Vel_ms,P95_Abs_Longshore_Vel_ms,Sediment_Q_m3_yr,Sediment_Q_MeanInput_m3_yr,Wave_Valid_Count,Wave_Valid_Fraction,Landward_Wave_Pct,Positive_Vel_Pct,Negative_Vel_Pct,lat,lon,Wave_Lat,Wave_Lon,Wave_Shift_km
+Anzali (Gilan),OK,3.13,10.82,0.523,11.5,0.00461,0.01711,0.03268,-72259.7,212977.1,492,1.0,1.22,54.88,43.9,37.55,49.45,37.5,49.5,7.1
+Nowshahr_Offshore (Mazandaran),OK,4.34,11.69,0.63,14.5,0.00266,0.02152,0.04243,-125828.4,427557.9,492,1.0,2.85,52.24,44.92,37.0,51.5,37.0,51.5,0.0
+Babolsar (Mazandaran),OK,2.77,9.34,0.584,-0.9,-0.00481,0.02397,0.04541,-512477.1,-22946.8,492,1.0,0.81,44.51,54.67,36.75,52.68,37.0,52.5,32.1
+Gomishan_Offshore (Golestan),OK,4.45,11.9,0.543,-9.0,-0.00497,0.02233,0.04497,-342464.2,-186712.9,492,1.0,3.86,40.24,55.89,37.5,53.0,37.5,53.0,0.0

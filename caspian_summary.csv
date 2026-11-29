@@ -1,0 +1,5 @@
+Station,Wave_Lat,Wave_Lon,Mean_Hs_m,Max_Hs_m,Mean_Wave_Dir_deg,Mean_Wind_ms,Max_Wind_ms,lat,lon,Wave_Shift_km,Wave_Fallback,Wind_Lat,Wind_Lon
+Anzali (Gilan),37.5,49.5,0.523,2.132,36.5,3.13,10.82,37.55,49.45,7.1,0,37.5,49.5
+Nowshahr_Offshore (Mazandaran),37.0,51.5,0.634,2.893,14.5,4.34,11.69,37.0,51.5,0.0,0,37.0,51.5
+Babolsar (Mazandaran),37.0,52.5,0.588,2.718,359.1,2.77,9.34,36.75,52.68,32.1,0,36.75,52.75
+Gomishan_Offshore (Golestan),37.5,53.0,0.545,2.509,351.0,4.45,11.9,37.5,53.0,0.0,0,37.5,53.0

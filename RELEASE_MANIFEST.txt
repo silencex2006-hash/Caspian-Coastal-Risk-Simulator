@@ -1,0 +1,31 @@
+CASPIAN MARINE INTELLIGENCE — FINAL RELEASE CANDIDATE
+Created: 2026-11-29T13:30:59+00:00
+Source: /content/Caspian_Release_Candidate
+Release folder: /content/Caspian_Release_Candidate
+Files included: 24
+
+Included files:
+.gitignore
+README.md
+app.py
+assets/style.css
+caspian_comparison.png
+caspian_config.py
+caspian_engine.py
+caspian_simulation.csv
+caspian_summary.csv
+components/__init__.py
+components/ui.py
+data_stream-oper_stepType-instant.nc
+data_stream-wave_stepType-instant.nc
+pages/1_Mission_Control.py
+pages/2_Hydrodynamic_Lab.py
+pages/3_Coastal_GIS_Explorer.py
+pages/4_Safety_Risk_Intelligence.py
+pages/5_Data_Research_Center.py
+pages/6_Methodology.py
+plot_caspian.py
+requirements.txt
+risk_point_sim.py
+run_caspian.py
+simulate_caspian.py

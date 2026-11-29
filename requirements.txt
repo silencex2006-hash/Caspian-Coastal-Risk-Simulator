@@ -1,0 +1,8 @@
+streamlit==1.67.0
+numpy>=2.0,<3.0
+pandas>=2.2,<3.0
+xarray>=2025.1
+h5netcdf>=1.8
+matplotlib>=3.9
+folium>=0.20.0
+streamlit-folium>=0.28.1
