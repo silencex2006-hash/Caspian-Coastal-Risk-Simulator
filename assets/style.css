@@ -1,0 +1,594 @@
+/* CASPIAN MARINE INTELLIGENCE — OCEAN COMMAND CENTER */
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #07111f;
+  --surface: #0c1a2b;
+  --surface-2: #102238;
+  --surface-3: #142a40;
+  --border: rgba(111, 168, 198, 0.16);
+  --text: #e8f2f8;
+  --muted: #8ca5b8;
+  --cyan: #38d6e8;
+  --blue: #438dff;
+  --amber: #ffbd59;
+  --red: #ff647c;
+  --green: #42d6a4;
+}
+
+html, body, [class*='css'] {
+  font-family: 'Inter', sans-serif;
+}
+
+.stApp {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(24, 111, 153, 0.13), transparent 34%),
+    linear-gradient(145deg, #07111f 0%, #091625 55%, #071321 100%);
+  color: var(--text);
+}
+
+[data-testid='stHeader'] {
+  background: rgba(7, 17, 31, 0.88);
+  border-bottom: 1px solid var(--border);
+}
+
+[data-testid='stSidebar'] {
+  background: linear-gradient(180deg, #0b1b2d, #081421);
+  border-right: 1px solid var(--border);
+}
+
+[data-testid='stSidebar'] [data-testid='stMarkdownContainer'] p {
+  color: var(--muted);
+}
+
+[data-testid='stSidebar'] a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+[data-testid='stSidebar'] a:hover {
+  color: var(--cyan);
+}
+
+h1, h2, h3 {
+  color: var(--text) !important;
+  letter-spacing: -0.035em;
+  font-weight: 700 !important;
+}
+
+h1 { font-size: clamp(1.8rem, 3vw, 2.65rem) !important; }
+h2 { font-size: 1.45rem !important; }
+h3 { font-size: 1.08rem !important; }
+
+p, label, .stMarkdown {
+  color: #c4d4e0;
+}
+
+[data-testid='stMetric'] {
+  background: linear-gradient(145deg, #10243a, #0c1b2c);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+}
+
+[data-testid='stMetricLabel'] { color: var(--muted); }
+[data-testid='stMetricValue'] { color: var(--cyan); font-weight: 700; }
+
+.stButton > button, .stDownloadButton > button {
+  background: linear-gradient(110deg, #087e9b, #1766a8);
+  color: white;
+  border: 1px solid rgba(56, 214, 232, 0.35);
+  border-radius: 9px;
+  font-weight: 600;
+  min-height: 42px;
+  transition: all 160ms ease;
+}
+
+.stButton > button:hover, .stDownloadButton > button:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px rgba(56, 214, 232, 0.18);
+  transform: translateY(-1px);
+  color: white;
+}
+
+[data-testid='stExpander'] {
+  background: rgba(14, 33, 52, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+
+[data-testid='stDataFrame'], [data-testid='stTable'] {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+[data-baseweb='input'], [data-baseweb='select'] > div,
+[data-testid='stNumberInput'] input, textarea {
+  background: #102238 !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  border-radius: 8px !important;
+}
+
+[data-testid='stCaptionContainer'] { color: var(--muted); }
+
+hr {
+  border-color: var(--border);
+  margin: 1.5rem 0;
+}
+
+.cmi-eyebrow {
+  color: var(--cyan);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.cmi-subtitle {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.cmi-panel {
+  background: linear-gradient(145deg, rgba(17, 39, 61, 0.96), rgba(10, 25, 41, 0.96));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.cmi-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green);
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.cmi-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px rgba(66,214,164,0.7);
+}
+
+@media (max-width: 768px) {
+  [data-testid='stMetric'] { padding: 13px; }
+  .cmi-panel { padding: 15px; }
+}
+
+/* Mission Control — command briefing */
+.mission-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 0.4rem 0 1.5rem 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid rgba(56, 214, 232, 0.24);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 92% 10%, rgba(23, 137, 170, 0.24), transparent 38%), linear-gradient(120deg, #102b40 0%, #0b1c2d 58%, #0a1928 100%);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.18);
+}
+.mission-hero::after {
+  content: '';
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  right: -85px;
+  bottom: -125px;
+  border: 1px solid rgba(56, 214, 232, 0.18);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(56, 214, 232, 0.035), 0 0 0 48px rgba(56, 214, 232, 0.025);
+  pointer-events: none;
+}
+.mission-hero-top {
+  color: #55d9e8;
+  font: 500 0.68rem 'DM Mono', monospace;
+  letter-spacing: 0.16em;
+  margin-bottom: 17px;
+}
+.mission-hero-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.mission-hero-copy { max-width: 680px; }
+.mission-hero-title {
+  color: #f0f8fc;
+  font-size: clamp(1.45rem, 3vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.mission-hero-description {
+  max-width: 620px;
+  margin-top: 10px;
+  color: #a9c1d1;
+  font-size: 0.91rem;
+  line-height: 1.7;
+}
+.mission-hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(66, 214, 164, 0.25);
+  border-radius: 30px;
+  background: rgba(66, 214, 164, 0.07);
+  color: #71e2b9;
+  font: 500 0.63rem 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+}
+.mission-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #42d6a4;
+  box-shadow: 0 0 10px rgba(66, 214, 164, 0.7);
+}
+.mission-hero-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 25px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(150, 195, 216, 0.15);
+}
+.mission-hero-meta div { display: flex; flex-direction: column; gap: 6px; }
+.mission-hero-meta span {
+  color: #7999ad;
+  font: 0.62rem 'DM Mono', monospace;
+  letter-spacing: 0.1em;
+}
+.mission-hero-meta strong {
+  color: #e2f2f8;
+  font: 500 0.82rem 'DM Mono', monospace;
+}
+@media (max-width: 768px) {
+  .mission-hero-main { flex-direction: column; }
+  .mission-hero-status { margin-top: 2px; }
+  .mission-hero-meta { grid-template-columns: 1fr; gap: 14px; }
+}
+
+/* Mission Control — KPI cards */
+.mission-kpi {
+  min-height: 132px;
+  padding: 18px 17px;
+  border: 1px solid rgba(125, 176, 202, 0.17);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(17, 40, 61, 0.96), rgba(10, 25, 41, 0.96));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
+  position: relative;
+  overflow: hidden;
+}
+.mission-kpi::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--kpi-accent, #38d6e8);
+}
+.mission-kpi-cyan { --kpi-accent: #38d6e8; }
+.mission-kpi-blue { --kpi-accent: #438dff; }
+.mission-kpi-green { --kpi-accent: #42d6a4; }
+.mission-kpi-amber { --kpi-accent: #ffbd59; }
+.mission-kpi-label {
+  color: #91aabd;
+  font: 500 0.66rem 'DM Mono', monospace;
+  letter-spacing: 0.12em;
+}
+.mission-kpi-value {
+  margin-top: 13px;
+  color: #edf8fc;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.mission-kpi-detail {
+  margin-top: 9px;
+  color: #829caf;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+@media (max-width: 768px) {
+  .mission-kpi { min-height: 116px; padding: 14px; }
+  .mission-kpi-value { font-size: 1.5rem; }
+}
+
+/* Mission Control — latest simulation panel */
+.mission-result-panel {
+  padding: 21px;
+  border: 1px solid rgba(112, 171, 198, 0.19);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(15, 36, 56, 0.98), rgba(9, 24, 39, 0.98));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+.mission-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.mission-result-eyebrow {
+  color: #55d9e8;
+  font: 0.65rem 'DM Mono', monospace;
+  letter-spacing: 0.13em;
+}
+.mission-result-title {
+  margin-top: 6px;
+  color: #eaf5fa;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+.mission-risk-pill {
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 189, 89, 0.35);
+  border-radius: 30px;
+  background: rgba(255, 189, 89, 0.09);
+  color: #ffcf83;
+  font: 500 0.68rem 'DM Mono', monospace;
+}
+.mission-result-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 12px;
+}
+.mission-risk-primary, .mission-result-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 112px;
+  padding: 16px;
+  border: 1px solid rgba(127, 174, 197, 0.13);
+  border-radius: 11px;
+  background: rgba(5, 18, 31, 0.43);
+}
+.mission-risk-primary { border-color: rgba(255, 189, 89, 0.24); }
+.mission-risk-primary span, .mission-result-stat span {
+  color: #8ca8ba;
+  font: 0.62rem 'DM Mono', monospace;
+  letter-spacing: 0.08em;
+}
+.mission-risk-primary strong {
+  margin-top: 9px;
+  color: #ffca75;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.mission-risk-primary strong small { font-size: 1rem; }
+.mission-risk-primary em {
+  margin-top: 8px;
+  color: #829bad;
+  font-size: 0.68rem;
+  font-style: normal;
+}
+.mission-result-stat strong {
+  margin-top: 13px;
+  color: #e6f4fa;
+  font: 600 clamp(1.05rem, 2vw, 1.45rem) 'DM Mono', monospace;
+}
+.mission-empty-state {
+  padding: 25px;
+  border: 1px dashed rgba(105, 167, 195, 0.28);
+  border-radius: 13px;
+  background: rgba(12, 30, 47, 0.65);
+}
+.mission-empty-icon { color: #38d6e8; font-size: 1.8rem; }
+.mission-empty-title { color: #e6f3f8; font-weight: 700; margin-top: 7px; }
+.mission-empty-copy { color: #91aabd; font-size: 0.82rem; margin-top: 5px; }
+@media (max-width: 768px) {
+  .mission-result-grid { grid-template-columns: 1fr; }
+  .mission-result-heading { align-items: flex-start; }
+}
+
+/* Mission Control — compact station directory */
+.mission-station-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mission-station-row {
+  padding: 12px 13px;
+  border: 1px solid rgba(111, 168, 198, 0.16);
+  border-left: 3px solid #38d6e8;
+  border-radius: 9px;
+  background: linear-gradient(110deg, rgba(17, 40, 61, 0.95), rgba(10, 25, 41, 0.92));
+}
+.mission-station-name {
+  color: #e8f5fa;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.mission-station-coords {
+  margin-top: 6px;
+  color: #9ab4c5;
+  font: 0.65rem 'DM Mono', monospace;
+  letter-spacing: 0.025em;
+}
+.mission-station-normal {
+  margin-top: 5px;
+  color: #55cbdc;
+  font: 0.60rem 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 768px) {
+  .mission-station-row { padding: 11px; }
+  .mission-station-name { font-size: 0.78rem; }
+}
+
+/* Responsive Mission Control study network layout */
+@media (max-width: 900px) {
+  .st-key-mission-study-layout [data-testid='stHorizontalBlock'] {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    gap: 1.25rem !important;
+  }
+  .st-key-mission-study-layout [data-testid='column'] {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+  }
+  .st-key-mission-study-layout iframe {
+    max-width: 100% !important;
+  }
+}
+
+/* Mission Control — responsive KPI and map proportions */
+@media (max-width: 768px) {
+  .st-key-mission-kpi-layout [data-testid='stHorizontalBlock'] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .st-key-mission-kpi-layout [data-testid='column'] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none !important;
+  }
+  .st-key-mission-kpi-layout .mission-kpi {
+    min-height: 112px;
+    height: 100%;
+  }
+  .st-key-mission-study-layout iframe {
+    height: 380px !important;
+    min-height: 380px !important;
+  }
+}
+
+/* Hydrodynamic Lab — responsive performance metrics */
+div[class*='st-key-hydro_metrics_grid'] div[data-testid='stHorizontalBlock'] {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px !important;
+}
+div[class*='st-key-hydro_metrics_grid'] div[data-testid='stHorizontalBlock'] > div {
+    width: auto !important;
+    min-width: 0 !important;
+    flex: unset !important;
+}
+div[class*='st-key-hydro_metrics_grid'] [data-testid='stMetric'] {
+    min-width: 0 !important;
+    padding: 12px 10px !important;
+    overflow: hidden;
+}
+div[class*='st-key-hydro_metrics_grid'] [data-testid='stMetricLabel'] {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+}
+div[class*='st-key-hydro_metrics_grid'] [data-testid='stMetricValue'] {
+    font-size: clamp(1rem, 1.8vw, 1.55rem) !important;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 1400px) {
+    div[class*='st-key-hydro_metrics_grid'] div[data-testid='stHorizontalBlock'] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Safety & Risk Intelligence — responsive metrics */
+div[class*='st-key-risk_latest_metrics'] div[data-testid='stHorizontalBlock'],
+div[class*='st-key-risk_environment_metrics'] div[data-testid='stHorizontalBlock'] {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px !important;
+}
+div[class*='st-key-risk_latest_metrics'] div[data-testid='stHorizontalBlock'] > div,
+div[class*='st-key-risk_environment_metrics'] div[data-testid='stHorizontalBlock'] > div {
+    width: auto !important;
+    min-width: 0 !important;
+    flex: unset !important;
+}
+div[class*='st-key-risk_latest_metrics'] [data-testid='stMetric'],
+div[class*='st-key-risk_environment_metrics'] [data-testid='stMetric'] {
+    min-width: 0 !important;
+    padding: 12px 10px !important;
+    overflow: hidden;
+}
+div[class*='st-key-risk_latest_metrics'] [data-testid='stMetricLabel'],
+div[class*='st-key-risk_environment_metrics'] [data-testid='stMetricLabel'] {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+}
+div[class*='st-key-risk_latest_metrics'] [data-testid='stMetricValue'],
+div[class*='st-key-risk_environment_metrics'] [data-testid='stMetricValue'] {
+    font-size: clamp(1rem, 1.8vw, 1.5rem) !important;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 1400px) {
+    div[class*='st-key-risk_latest_metrics'] div[data-testid='stHorizontalBlock'],
+    div[class*='st-key-risk_environment_metrics'] div[data-testid='stHorizontalBlock'] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* Mobile KPI readability — Data & Research and Methodology */
+@media (max-width: 768px) {
+  .st-key-research_profile_metrics [data-testid='stHorizontalBlock'],
+  .st-key-methodology_profile_metrics [data-testid='stHorizontalBlock'] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .st-key-research_profile_metrics [data-testid='column'],
+  .st-key-methodology_profile_metrics [data-testid='column'] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: none !important;
+  }
+  .st-key-research_profile_metrics [data-testid='stMetric'],
+  .st-key-methodology_profile_metrics [data-testid='stMetric'] {
+    min-width: 0 !important;
+    padding: 14px 12px !important;
+    overflow: visible !important;
+  }
+  .st-key-research_profile_metrics [data-testid='stMetricLabel'],
+  .st-key-methodology_profile_metrics [data-testid='stMetricLabel'] {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
+    font-size: 0.76rem !important;
+    line-height: 1.35 !important;
+  }
+  .st-key-research_profile_metrics [data-testid='stMetricValue'],
+  .st-key-methodology_profile_metrics [data-testid='stMetricValue'] {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
+    font-size: clamp(1.05rem, 4vw, 1.3rem) !important;
+    line-height: 1.25 !important;
+  }
+  .st-key-research_profile_metrics [data-testid='stMetricValue'] div,
+  .st-key-methodology_profile_metrics [data-testid='stMetricValue'] div {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}
+
