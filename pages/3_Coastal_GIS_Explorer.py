@@ -65,11 +65,12 @@ st.markdown("""
     font-weight: 700;
     margin-top: 5px;
 }
+
 /* Responsive GIS result metrics */
 div[data-testid='stHorizontalBlock']:has(> div [data-testid='stMetric']) {
     display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
 }
 div[data-testid='stHorizontalBlock']:has(> div [data-testid='stMetric']) > div {
     width: auto !important;
@@ -78,26 +79,44 @@ div[data-testid='stHorizontalBlock']:has(> div [data-testid='stMetric']) > div {
 }
 div[data-testid='stMetric'] {
     min-width: 0 !important;
-    padding: 12px 10px !important;
-    overflow: hidden;
+    width: 100% !important;
+    padding: 10px 9px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
 }
-div[data-testid='stMetricLabel'] {
-    font-size: 0.78rem !important;
-    line-height: 1.35 !important;
+div[data-testid='stMetricLabel'],
+div[data-testid='stMetricLabel'] > div {
+    font-size: 0.72rem !important;
+    line-height: 1.3 !important;
     white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
 }
-div[data-testid='stMetricValue'] {
-    font-size: clamp(1.05rem, 2vw, 1.65rem) !important;
+div[data-testid='stMetricValue'],
+div[data-testid='stMetricValue'] > div {
+    font-size: clamp(0.95rem, 2vw, 1.35rem) !important;
     line-height: 1.25 !important;
-    overflow-wrap: anywhere;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
 }
 @media (max-width: 900px) {
     div[data-testid='stHorizontalBlock']:has(> div [data-testid='stMetric']) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
+        gap: 8px;
     }
     div[data-testid='stMetric'] {
-        padding: 11px 9px !important;
+        padding: 9px 7px !important;
+    }
+    div[data-testid='stMetricLabel'],
+    div[data-testid='stMetricLabel'] > div {
+        font-size: 0.66rem !important;
+    }
+    div[data-testid='stMetricValue'],
+    div[data-testid='stMetricValue'] > div {
+        font-size: 0.95rem !important;
     }
 }
 </style>
@@ -198,7 +217,6 @@ folium.TileLayer(
     max_zoom=19,
 ).add_to(m)
 
-# Optional alternative basemaps remain available through the layer selector.
 for style_name, config in basemaps.items():
     if style_name == map_style:
         continue
@@ -212,14 +230,12 @@ for style_name, config in basemaps.items():
         max_zoom=19,
     ).add_to(m)
 
-
 station_layer = folium.FeatureGroup(name="Study stations", show=show_stations)
 wave_layer = folium.FeatureGroup(name="ERA5 wave grid", show=show_wave)
 wind_layer = folium.FeatureGroup(name="ERA5 wind grid", show=show_wind)
 requested_layer = folium.FeatureGroup(
     name="Requested coordinate", show=show_requested
 )
-
 selected_point_layer = folium.FeatureGroup(
     name="Selected map point", show=True
 )
@@ -343,7 +359,13 @@ if result and show_requested:
         icon=folium.Icon(color="red", icon="crosshairs", prefix="fa"),
     ).add_to(requested_layer)
 
-for feature_layer in [station_layer, wave_layer, wind_layer, requested_layer, selected_point_layer]:
+for feature_layer in [
+    station_layer,
+    wave_layer,
+    wind_layer,
+    requested_layer,
+    selected_point_layer,
+]:
     feature_layer.add_to(m)
 
 Fullscreen(
@@ -403,13 +425,10 @@ if map_state and map_state.get("last_clicked"):
             st.session_state["gis_selected_lat"] = float(click_lat)
             st.session_state["gis_selected_lon"] = float(click_lon)
 
-            # Synchronize Streamlit widget state before the inputs are rendered.
             st.session_state["gis_analysis_lat"] = float(click_lat)
             st.session_state["gis_analysis_lon"] = float(click_lon)
 
             st.session_state["gis_click_signature"] = signature
-
-            # Rebuild the map so the selected marker reflects the new click.
             st.rerun()
 
 st.divider()
@@ -526,14 +545,14 @@ if point_result and point_risk:
 
     metric_cols = st.columns(2)
     metrics = [
-        ("Relative Hazard Index", f"{point_risk['risk_pct']:.1f}%"),
-        ("Mean Breaker Height", f"{point_result['mean_hb_m']:.3f} m"),
-        ("Mean Absolute Current", f"{point_result['mean_abs_velocity_ms']:.4f} m/s"),
-        ("P95 Absolute Current", f"{point_result['p95_abs_velocity_ms']:.4f} m/s"),
-        ("Mean Wind Speed", f"{point_result['mean_wind_ms']:.2f} m/s"),
-        ("Maximum Hourly Wind", f"{point_result['max_wind_ms']:.2f} m/s"),
-        ("Valid Wave Samples", str(point_result["valid_wave_count"])),
-        ("Wave Data Coverage", f"{point_result['valid_wave_fraction'] * 100:.1f}%"),
+        ("Hazard Index", f"{point_risk['risk_pct']:.1f}%"),
+        ("Breaker Height", f"{point_result['mean_hb_m']:.3f} m"),
+        ("Mean |Current|", f"{point_result['mean_abs_velocity_ms']:.3f} m/s"),
+        ("P95 |Current|", f"{point_result['p95_abs_velocity_ms']:.3f} m/s"),
+        ("Mean Wind", f"{point_result['mean_wind_ms']:.2f} m/s"),
+        ("Max Hourly Wind", f"{point_result['max_wind_ms']:.2f} m/s"),
+        ("Wave Samples", str(point_result["valid_wave_count"])),
+        ("Wave Coverage", f"{point_result['valid_wave_fraction'] * 100:.1f}%"),
     ]
 
     for index, (label, value) in enumerate(metrics):
@@ -643,4 +662,3 @@ st.markdown(
 st.caption(
     "CASPIAN MARINE INTELLIGENCE | COASTAL GIS EXPLORER | RESEARCH EDITION"
 )
-
