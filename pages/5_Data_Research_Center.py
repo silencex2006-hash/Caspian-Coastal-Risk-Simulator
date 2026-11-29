@@ -55,8 +55,8 @@ try:
         a.metric('Available Samples', f"{wind_profile['samples']:,}")
         b.metric('Temporal Interval', interval_text)
         c, d = st.columns(2)
-        c.metric('Wind Resolution', wind_resolution)
-        d.metric('Wave Resolution', wave_resolution)
+        c.metric('Wind Grid Step', f"{wind_profile['lat_step']:g}°")
+        d.metric('Wave Grid Step', f"{wave_profile['lat_step']:g}°")
     st.info(
         f"Temporal coverage: {wind_profile['start']:%d %B %Y} to {wind_profile['end']:%d %B %Y}. "
         f"Available months: {represented_months}. These records do not constitute a continuous annual dataset."
