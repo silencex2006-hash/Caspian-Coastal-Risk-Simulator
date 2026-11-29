@@ -1,3 +1,4 @@
+
 name: Keep Caspian App Alive
 
 on:
@@ -5,11 +6,46 @@ on:
     - cron: "17 */4 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+
     steps:
-      - name: Visit Streamlit App
+      - name: Install browser
         run: |
-          curl -L --fail --retry 3 --retry-delay 10 \
-            https://caspian-coastal-risk-simulator-irp4xnscn2dtnpmsdghcaa.streamlit.app/
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+
+      - name: Visit Caspian Streamlit App
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            try {
+              const page = await browser.newPage();
+              const response = await page.goto(
+                'https://caspian-coastal-risk-simulator-irp4xnscn2dtnpmsdghcaa.streamlit.app/',
+                { waitUntil: 'domcontentloaded', timeout: 90000 }
+              );
+
+              console.log('HTTP status:', response?.status());
+              console.log('Final URL:', page.url());
+              console.log('Page title:', await page.title());
+
+              await page.waitForTimeout(15000);
+              console.log('Browser visit completed.');
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          NODE
