@@ -6,3 +6,5 @@ h5netcdf>=1.8
 matplotlib>=3.9
 folium>=0.20.0
 streamlit-folium>=0.28.1
+h5py>=3.12
+plotly>=5.24
