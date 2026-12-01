@@ -12,7 +12,7 @@ permissions:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
 
     steps:
       - name: Install browser
@@ -21,61 +21,26 @@ jobs:
           npm install playwright
           npx playwright install --with-deps chromium
 
-      - name: Wake up Caspian Streamlit App
+      - name: Visit Caspian Streamlit App
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
 
           (async () => {
             const browser = await chromium.launch({ headless: true });
-
             try {
               const page = await browser.newPage();
+              const response = await page.goto(
+                'https://caspian-coastal-risk-simulator-irp4xnscn2dtnpmsdghcaa.streamlit.app/',
+                { waitUntil: 'domcontentloaded', timeout: 90000 }
+              );
 
-              for (let attempt = 1; attempt <= 3; attempt++) {
-                console.log(`Attempt ${attempt}/3`);
+              console.log('HTTP status:', response?.status());
+              console.log('Final URL:', page.url());
+              console.log('Page title:', await page.title());
 
-                try {
-                  const response = await page.goto(
-                    'https://caspian-coastal-risk-simulator-irp4xnscn2dtnpmsdghcaa.streamlit.app/',
-                    {
-                      waitUntil: 'domcontentloaded',
-                      timeout: 90000
-                    }
-                  );
-
-                  console.log('HTTP status:', response?.status());
-
-                  await page.waitForTimeout(30000);
-
-                  const title = await page.title();
-                  const body = await page.locator('body').innerText();
-
-                  console.log('Page title:', title);
-                  console.log('Final URL:', page.url());
-                  console.log('Page content:', body.slice(0, 1500));
-
-                  const appReady = await page.locator(
-                    '[data-testid="stAppViewContainer"]'
-                  ).count();
-
-                  if (appReady > 0) {
-                    console.log('Streamlit app container detected.');
-                    console.log('Wake-up check completed.');
-                    break;
-                  }
-
-                  console.log('App not ready yet. Retrying...');
-
-                } catch (error) {
-                  console.error(`Attempt ${attempt} failed:`, error.message);
-                }
-
-                if (attempt < 3) {
-                  await page.waitForTimeout(10000);
-                }
-              }
-
+              await page.waitForTimeout(15000);
+              console.log('Browser visit completed.');
             } finally {
               await browser.close();
             }
