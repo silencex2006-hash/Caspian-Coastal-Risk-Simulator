@@ -1,127 +1,48 @@
 
-name: Streamlit Keep Alive
+name: Keep Streamlit App Awake
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "17 * * * *"
+
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: streamlit-keepalive
-  cancel-in-progress: true
+  group: streamlit-keep-alive
+  cancel-in-progress: false
 
 jobs:
-  keep-alive:
+  wake-up:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Install Playwright
         run: |
-          npm init -y
-          npm install playwright
-          npx playwright install --with-deps chromium
+          python -m pip install --upgrade pip
+          pip install playwright
+          playwright install --with-deps chromium
 
-      - name: Check and Wake Streamlit
-        env:
-          APP_URL: https://caspian-coastal-risk-simulator-irp4xnscn2dtnpmsdghcaa.streamlit.app/
+      - name: Run Keep Alive Script
         run: |
-          node <<'NODE'
-          const { chromium } = require('playwright');
+          python keep_alive.py
 
-          (async () => {
-            const browser = await chromium.launch({
-              headless: true
-            });
-
-            try {
-              const page = await browser.newPage();
-              page.setDefaultTimeout(30000);
-
-              for (let attempt = 1; attempt <= 3; attempt++) {
-                console.log(`Checking app: attempt ${attempt}`);
-
-                try {
-                  const response = await page.goto(
-                    process.env.APP_URL,
-                    {
-                      waitUntil: 'domcontentloaded',
-                      timeout: 90000
-                    }
-                  );
-
-                  console.log('HTTP status:', response?.status());
-
-                  await page.waitForTimeout(5000);
-
-                  let body = await page.locator('body').innerText();
-
-                  if (/Source IP address not allowed/i.test(body)) {
-                    throw new Error('Source IP address not allowed');
-                  }
-
-                  const wakeButton = page.getByRole('button', {
-                    name: /Yes, get this app back up/i
-                  });
-
-                  if (await wakeButton.count() > 0) {
-                    console.log('Sleeping page detected. Waking app...');
-
-                    await wakeButton.first().click();
-
-                    for (let i = 0; i < 24; i++) {
-                      await page.waitForTimeout(5000);
-                      body = await page.locator('body').innerText();
-
-                      if (/Source IP address not allowed/i.test(body)) {
-                        throw new Error('Source IP address not allowed');
-                      }
-
-                      const appReady =
-                        await page.locator('[data-testid="stApp"]').count() > 0 &&
-                        !/This app has gone to sleep/i.test(body) &&
-                        !/Your app is in the oven/i.test(body);
-
-                      if (appReady) {
-                        console.log('SUCCESS: Streamlit app is awake!');
-                        return;
-                      }
-                    }
-
-                    console.log('Wake-up timed out.');
-                  } else if (
-                    response?.ok() &&
-                    await page.locator('[data-testid="stApp"]').count() > 0
-                  ) {
-                    console.log('SUCCESS: App is already awake!');
-                    return;
-                  } else {
-                    console.log('App response not confirmed.');
-                  }
-
-                } catch (error) {
-                  console.log('Attempt failed:', error.message);
-
-                  if (/Source IP address not allowed/i.test(error.message)) {
-                    throw error;
-                  }
-                }
-
-                if (attempt < 3) {
-                  await page.waitForTimeout(10000);
-                }
-              }
-
-              throw new Error('Could not confirm app is awake after 3 attempts.');
-
-            } finally {
-              await browser.close();
-            }
-          })().catch(error => {
-            console.error(error);
-            process.exit(1);
-          });
-          NODE
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: streamlit-diagnostics
+          path: diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7
