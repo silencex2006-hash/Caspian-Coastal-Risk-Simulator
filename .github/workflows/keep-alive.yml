@@ -1,43 +1,52 @@
 
-name: Keep Caspian App Alive
+name: Streamlit Keep Alive
 
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: streamlit-keepalive
+  cancel-in-progress: true
+
 jobs:
-  ping:
+  keep-alive:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
 
     steps:
-      - name: Install browser
+      - name: Install Playwright
         run: |
           npm init -y
           npm install playwright
           npx playwright install --with-deps chromium
 
-      - name: Wake up Caspian Streamlit App
+      - name: Check and Wake Streamlit
+        env:
+          APP_URL: https://caspian-coastal-risk-simulator-irp4xnscn2dtnpmsdghcaa.streamlit.app/
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
 
           (async () => {
-            const browser = await chromium.launch({ headless: true });
+            const browser = await chromium.launch({
+              headless: true
+            });
 
             try {
               const page = await browser.newPage();
+              page.setDefaultTimeout(30000);
 
               for (let attempt = 1; attempt <= 3; attempt++) {
-                console.log(`Attempt ${attempt}/3`);
+                console.log(`Checking app: attempt ${attempt}`);
 
                 try {
                   const response = await page.goto(
-                    'https://caspian-coastal-risk-simulator-irp4xnscn2dtnpmsdghcaa.streamlit.app/',
+                    process.env.APP_URL,
                     {
                       waitUntil: 'domcontentloaded',
                       timeout: 90000
@@ -46,35 +55,67 @@ jobs:
 
                   console.log('HTTP status:', response?.status());
 
-                  await page.waitForTimeout(30000);
+                  await page.waitForTimeout(5000);
 
-                  const title = await page.title();
-                  const body = await page.locator('body').innerText();
+                  let body = await page.locator('body').innerText();
 
-                  console.log('Page title:', title);
-                  console.log('Final URL:', page.url());
-                  console.log('Page content:', body.slice(0, 1500));
-
-                  const appReady = await page.locator(
-                    '[data-testid="stAppViewContainer"]'
-                  ).count();
-
-                  if (appReady > 0) {
-                    console.log('Streamlit app container detected.');
-                    console.log('Wake-up check completed.');
-                    break;
+                  if (/Source IP address not allowed/i.test(body)) {
+                    throw new Error('Source IP address not allowed');
                   }
 
-                  console.log('App not ready yet. Retrying...');
+                  const wakeButton = page.getByRole('button', {
+                    name: /Yes, get this app back up/i
+                  });
+
+                  if (await wakeButton.count() > 0) {
+                    console.log('Sleeping page detected. Waking app...');
+
+                    await wakeButton.first().click();
+
+                    for (let i = 0; i < 24; i++) {
+                      await page.waitForTimeout(5000);
+                      body = await page.locator('body').innerText();
+
+                      if (/Source IP address not allowed/i.test(body)) {
+                        throw new Error('Source IP address not allowed');
+                      }
+
+                      const appReady =
+                        await page.locator('[data-testid="stApp"]').count() > 0 &&
+                        !/This app has gone to sleep/i.test(body) &&
+                        !/Your app is in the oven/i.test(body);
+
+                      if (appReady) {
+                        console.log('SUCCESS: Streamlit app is awake!');
+                        return;
+                      }
+                    }
+
+                    console.log('Wake-up timed out.');
+                  } else if (
+                    response?.ok() &&
+                    await page.locator('[data-testid="stApp"]').count() > 0
+                  ) {
+                    console.log('SUCCESS: App is already awake!');
+                    return;
+                  } else {
+                    console.log('App response not confirmed.');
+                  }
 
                 } catch (error) {
-                  console.error(`Attempt ${attempt} failed:`, error.message);
+                  console.log('Attempt failed:', error.message);
+
+                  if (/Source IP address not allowed/i.test(error.message)) {
+                    throw error;
+                  }
                 }
 
                 if (attempt < 3) {
                   await page.waitForTimeout(10000);
                 }
               }
+
+              throw new Error('Could not confirm app is awake after 3 attempts.');
 
             } finally {
               await browser.close();
