@@ -6,13 +6,39 @@ from playwright.async_api import async_playwright
 
 URL = "https://caspian-coastal-risk-simulator-irp4xnscn2dtnpmsdghcaa.streamlit.app/"
 
+# متن‌های اختصاصی داشبورد برای تشخیص آماده بودن
+READY_MARKERS = [
+    "OCEAN COMMAND CENTER",
+    "Caspian Coastal Intelligence",
+    "RESEARCH SYSTEM READY",
+]
+
+SLEEP_MARKER = re.compile(
+    r"This app has gone to sleep",
+    re.I
+)
+
+async def get_body(page):
+    try:
+        return await page.locator("body").inner_text()
+    except Exception:
+        return ""
+
+def is_ready(body):
+    return any(marker.lower() in body.lower()
+               for marker in READY_MARKERS)
+
 async def main():
+    Path("diagnostics").mkdir(exist_ok=True)
+
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
-        page = await browser.new_page()
+        page = await browser.new_page(
+            viewport={"width": 1440, "height": 1000}
+        )
 
         try:
-            print(f"Opening: {URL}")
+            print("Opening Caspian Coastal Risk Simulator...")
 
             response = await page.goto(
                 URL,
@@ -20,23 +46,29 @@ async def main():
                 timeout=120000
             )
 
-            print(f"HTTP status: {response.status if response else 'Unknown'}")
+            print("HTTP:", response.status if response else "Unknown")
 
             for attempt in range(3):
-                await page.wait_for_timeout(5000)
-                body = await page.locator("body").inner_text()
+                print(f"Check attempt {attempt + 1}/3")
 
-                Path("diagnostics").mkdir(exist_ok=True)
-                Path("diagnostics/page.txt").write_text(
-                    body, encoding="utf-8"
-                )
+                for _ in range(24):
+                    await page.wait_for_timeout(5000)
+                    body = await get_body(page)
 
-                if "Source IP address not allowed" in body:
-                    raise Exception("GitHub runner IP is blocked")
+                    if "Source IP address not allowed" in body:
+                        raise Exception("GitHub IP is blocked")
 
-                if re.search(r"This app has gone to sleep", body, re.I):
-                    print("Sleeping app detected.")
+                    if is_ready(body):
+                        print("SUCCESS: CASPIAN APP IS READY!")
+                        return
 
+                    if SLEEP_MARKER.search(body):
+                        print("Sleeping app detected.")
+                        break
+
+                body = await get_body(page)
+
+                if SLEEP_MARKER.search(body):
                     button = page.get_by_role(
                         "button",
                         name=re.compile(
@@ -45,57 +77,44 @@ async def main():
                         )
                     )
 
-                    if await button.count() > 0:
-                        await button.first.click()
-                        print("Wake Up button clicked.")
+                    if await button.count() == 0:
+                        raise Exception("Wake Up button not found")
 
-                        for i in range(36):
-                            await page.wait_for_timeout(5000)
-                            body = await page.locator("body").inner_text()
+                    print("Clicking Wake Up...")
+                    await button.first.click()
 
-                            if "Source IP address not allowed" in body:
-                                raise Exception("Source IP blocked")
+                    for _ in range(36):
+                        await page.wait_for_timeout(5000)
+                        body = await get_body(page)
 
-                            if re.search(
-                                r"This app has gone to sleep",
-                                body,
-                                re.I
-                            ):
-                                continue
+                        if "Source IP address not allowed" in body:
+                            raise Exception("GitHub IP is blocked")
 
-                            if re.search(
-                                r"Your app is in the oven",
-                                body,
-                                re.I
-                            ):
-                                continue
+                        if is_ready(body):
+                            print("SUCCESS: APP WOKE UP!")
+                            return
 
-                            if await page.locator(
-                                '[data-testid="stAppViewContainer"]'
-                            ).count() > 0:
-                                print("SUCCESS: App is awake!")
-                                return
+                else:
+                    print("Dashboard marker not found yet.")
 
-                        raise Exception("Wake up timeout.")
+                if attempt < 2:
+                    await page.reload(
+                        wait_until="domcontentloaded",
+                        timeout=120000
+                    )
 
-                    raise Exception("Wake Up button not found.")
+            body = await get_body(page)
 
-                if await page.locator(
-                    '[data-testid="stAppViewContainer"]'
-                ).count() > 0:
-                    print("SUCCESS: App is already awake!")
-                    return
+            Path("diagnostics/page.txt").write_text(
+                body, encoding="utf-8"
+            )
 
-                print(f"Retrying... {attempt + 1}/3")
-
-            raise Exception("Could not confirm app status.")
-
-        except Exception:
             await page.screenshot(
                 path="diagnostics/error.png",
                 full_page=True
             )
-            raise
+
+            raise Exception("Dashboard readiness could not be confirmed")
 
         finally:
             await browser.close()
